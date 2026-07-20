@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master R-ATP Flight-School Study — Jonathan Green</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10263B; --ink-soft:#3C5871; --paper:#EEF1F4; --card:#FFFFFF;
+    --line:#D3DAE2; --line-soft:#E7ECF1;
+    --magenta:#BE2E77; --steel:#3A6EA5; --green:#237A54; --amber:#B9740F; --red:#B23A48;
+    --in:#237A54; --out:#3A6EA5; --priv:#8A5AA8;
+    --shadow:0 1px 2px rgba(16,38,59,.06),0 8px 24px rgba(16,38,59,.06);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:linear-gradient(180deg,rgba(190,46,119,.045),rgba(190,46,119,0) 240px),var(--paper);color:var(--ink);font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .sheet{max-width:1200px;margin:0 auto;padding:28px 20px 64px;}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+
+  .ident{border:1.5px solid var(--ink);border-radius:10px;background:var(--card);overflow:hidden;box-shadow:var(--shadow);}
+  .ident-top{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;background:var(--ink);color:#EAF0F5;padding:10px 16px;}
+  .ident-top .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9FB6CA;}
+  .ident-top .tag b{color:#fff;font-weight:600;}
+  .ident-body{padding:18px 18px 16px;}
+  h1{margin:0;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:clamp(25px,4.4vw,40px);letter-spacing:-.01em;line-height:1.03;text-transform:uppercase;}
+  h1 .accent{color:var(--magenta);}
+  .subline{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-soft);}
+  .subline .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta);}
+  .strip{display:flex;gap:0;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-soft);flex-wrap:wrap;}
+  .strip span{padding-right:20px;} .strip span b{color:var(--ink);}
+
+  .statband{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .stat{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 14px;box-shadow:var(--shadow);}
+  .stat .big{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:22px;color:var(--ink);}
+  .stat .lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-top:2px;}
+
+  section{margin-top:34px;}
+  .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .eyebrow .no{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:#fff;background:var(--magenta);padding:3px 8px;border-radius:5px;letter-spacing:.05em;}
+  .eyebrow h2{margin:0;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:20px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);}
+  .eyebrow .rule{flex:1;height:1px;background:var(--line);}
+  .lead{font-size:14.5px;color:var(--ink-soft);max-width:86ch;margin:-2px 0 16px;}
+
+  .verdict{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;}
+  .verdict-head{background:var(--ink);color:#EAF0F5;padding:11px 18px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .verdict-head b{color:#fff;}
+  .vrow{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;border-top:1px solid var(--line-soft);}
+  .vrow:first-child{border-top:none;}
+  .vbadge{flex:none;width:140px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding-top:3px;color:var(--ink-soft);}
+  .vbadge .tier{display:block;margin-top:3px;font-size:16px;font-weight:700;font-family:"Barlow Semi Condensed",sans-serif;letter-spacing:.01em;color:var(--ink);text-transform:none;}
+  .vpick .tier{color:var(--green);} .valt .tier{color:var(--steel);} .vcond .tier{color:var(--amber);} .vout .tier{color:var(--red);}
+  .vtext{font-size:13.5px;color:var(--ink-soft);flex:1;} .vtext b{color:var(--ink);}
+  .vcost{flex:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;text-align:right;min-width:96px;color:var(--ink);padding-top:2px;}
+  .vcost small{display:block;font-weight:400;font-size:10px;color:var(--ink-soft);letter-spacing:.03em;}
+
+  .method{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;}
+  .mchip{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 13px;box-shadow:var(--shadow);}
+  .mchip .op{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;color:var(--magenta);}
+  .mchip .lab{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px;}
+  .mchip .val{font-weight:600;font-size:13.5px;margin-top:2px;}
+
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+  .fbtn{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;background:var(--card);color:var(--ink-soft);border:1px solid var(--line);border-radius:20px;padding:7px 13px;cursor:pointer;transition:.15s;}
+  .fbtn:hover{border-color:var(--magenta);color:var(--ink);}
+  .fbtn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .fsel{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:7px 12px;cursor:pointer;max-width:190px;}
+  .fsel:hover{border-color:var(--magenta);} .fsel:focus-visible{outline:2px solid var(--magenta);outline-offset:2px;}
+  .fcount{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-soft);margin:0 2px 10px;min-height:14px;}
+  .fcount b{color:var(--magenta);}
+  .viewtoggle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;}
+  .vlabel{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .vbtn{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:uppercase;background:var(--card);color:var(--ink-soft);border:1.5px solid var(--line);border-radius:8px;padding:7px 15px;cursor:pointer;transition:.15s;}
+  .vbtn:hover{border-color:var(--magenta);color:var(--ink);}
+  .vbtn.active{background:var(--magenta);color:#fff;border-color:var(--magenta);}
+  .vhint{font-size:11px;color:var(--ink-soft);}
+  .prog{display:block;font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--steel);letter-spacing:.01em;margin:1px 0;line-height:1.2;}
+  .c-adm{display:none;}
+  #master.adm .c-cost{display:none;}
+  #master.adm .c-adm{display:table-cell;}
+  .adm-cell{text-align:left;font-size:12px;vertical-align:top;}
+  .adm-cell .acc{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13px;color:var(--ink);}
+  .adm-cell.sat{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;color:var(--ink-soft);}
+  .gline{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;}
+  .gnote{font-size:9px;color:var(--ink-soft);line-height:1.2;max-width:160px;}
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);background:var(--card);}
+  table{border-collapse:collapse;width:100%;min-width:1060px;font-size:12px;}
+  thead th{background:var(--ink);color:#DCE6EE;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:10px 9px;vertical-align:bottom;position:sticky;top:0;}
+  thead th.num{text-align:right;}
+  tbody td{padding:9px;border-top:1px solid var(--line-soft);vertical-align:middle;}
+  tbody td.num{font-family:"IBM Plex Mono",monospace;text-align:right;font-variant-numeric:tabular-nums;}
+  tbody tr:hover{background:#F7F9FB;}
+  .school b{font-family:"Barlow Semi Condensed",sans-serif;font-size:13.5px;font-weight:600;display:block;line-height:1.12;}
+  .school .code{font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--ink-soft);letter-spacing:.02em;}
+  .near{font-size:11px;color:var(--ink-soft);white-space:nowrap;}
+  td.total{font-weight:700;font-size:13px;color:var(--ink);}
+  .pnote{font-size:9.5px;color:var(--ink-soft);margin-top:3px;max-width:210px;line-height:1.25;}
+  .rowboth{box-shadow:inset 3px 0 0 var(--green);}
+  .rowchamp{box-shadow:inset 3px 0 0 var(--magenta);}
+
+  .tpill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px;letter-spacing:.02em;white-space:nowrap;color:#fff;}
+  .t-in{background:var(--in);} .t-out{background:var(--out);} .t-priv{background:var(--priv);}
+  .pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:20px;letter-spacing:.02em;white-space:nowrap;}
+  .p-yes{background:rgba(35,122,84,.13);color:var(--green);} .p-top{background:var(--green);color:#fff;}
+  .p-part{background:rgba(185,116,15,.15);color:var(--amber);} .p-no{background:rgba(178,58,72,.13);color:var(--red);}
+  .p-unk{background:rgba(60,88,113,.12);color:var(--ink-soft);}
+
+  .notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .note{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px;box-shadow:var(--shadow);}
+  .note h4{margin:0 0 7px;font-family:"Barlow Semi Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+  .note h4 .dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .note p{margin:0;font-size:13.5px;color:var(--ink-soft);} .note p + p{margin-top:8px;} .note b{color:var(--ink);}
+
+  .verify{background:var(--card);border:1.5px solid var(--ink);border-radius:11px;box-shadow:var(--shadow);overflow:hidden;}
+  .verify-head{background:var(--magenta);color:#fff;padding:10px 16px;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .verify-head .mini{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:500;letter-spacing:.06em;opacity:.9;}
+  .verify ul{list-style:none;margin:0;padding:6px 4px;}
+  .verify li{display:flex;gap:11px;align-items:flex-start;padding:9px 14px;border-top:1px solid var(--line-soft);font-size:13.5px;}
+  .verify li:first-child{border-top:none;}
+  .verify .box{width:15px;height:15px;border:1.6px solid var(--ink-soft);border-radius:3px;flex:none;margin-top:2px;}
+  .verify li b{color:var(--ink);} .verify li .who{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--magenta);letter-spacing:.03em;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 2px 0;font-size:11.5px;color:var(--ink-soft);}
+  .legend .item{display:flex;align-items:center;gap:6px;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;}
+
+  .foot{margin-top:30px;padding-top:14px;border-top:1px dashed var(--line);font-size:11px;color:var(--ink-soft);}
+  .foot .mono{font-size:10.5px;}
+  .btnrow{margin-top:20px;}
+  .btn{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:var(--ink);color:#fff;border:none;border-radius:7px;padding:10px 18px;cursor:pointer;}
+  .btn:hover{background:#1A3A57;}
+
+  @media (max-width:760px){ .notes{grid-template-columns:1fr;} }
+  @media print{
+    body{background:#fff;} .sheet{max-width:100%;padding:0;} .btnrow,.filters{display:none;}
+    .note,.tablewrap,.verify,.ident,.verdict,.mchip,.stat{box-shadow:none;}
+    thead th{position:static;} .tablewrap{overflow:visible;} table{min-width:0;font-size:9px;}
+    .pnote{font-size:8px;} section{break-inside:avoid;}
+    thead th,.ident-top,.verify-head,.verdict-head,.eyebrow .no,.pill,.tpill{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="ident">
+    <div class="ident-top">
+      <span class="tag">Master Cost &amp; Fit Study — <b>70 R-ATP Universities</b></span>
+      <span class="tag">Prepared <b>20 JUL 2026</b> · Origin <b>Sugar Land TX</b></span>
+    </div>
+    <div class="ident-body">
+      <h1>The Whole <span class="accent">Field</span> — Every R-ATP School, Ranked</h1>
+      <div class="subline">
+        <span><span class="k">Pilot</span> Jonathan Green (17)</span>
+        <span><span class="k">Must-have</span> Real airline pipeline</span>
+        <span><span class="k">Want</span> Men's club volleyball</span>
+        <span><span class="k">Lens</span> Texas resident</span>
+      </div>
+      <div class="strip">
+        <span>PPL at <b>Anson (~$20K)</b>, added on top</span>
+        <span>Incl. <b>tuition + housing + flight</b>, 4-yr</span>
+        <span>Tiers: <b>in-state | out-of-state | private</b></span>
+      </div>
+      <div class="statband">
+        <div class="stat"><div class="big">70</div><div class="lab">4-yr R-ATP schools costed</div></div>
+        <div class="stat"><div class="big">46</div><div class="lab">Clear the pipeline must-have</div></div>
+        <div class="stat"><div class="big">25</div><div class="lab">Clear pipeline + club volleyball</div></div>
+        <div class="stat"><div class="big">~$133K</div><div class="lab">Cheapest end-to-end (SE Okla.)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERDICT -->
+  <section>
+    <div class="eyebrow"><span class="no">01</span><h2>Verdict — Widening the Field Paid Off</h2><span class="rule"></span></div>
+    <p class="lead">Opening the search from 12 schools to the whole national R-ATP field <b>did</b> change the answer: it surfaced cheaper ways to get <b>both</b> the airline pipeline and a men's club team than anything in the original study. Southeastern Oklahoma is still the outright <b>value champion</b>, but the "everything" pick is no longer North Dakota — several schools now beat its ~$212K. Ranked below by the two filters + total cost.</p>
+    <div class="verdict">
+      <div class="verdict-head"><span>Ranked by fit + total cost (Texas-resident lens)</span><span><b>Green = clears both · Amber = one caveat · Red = fails a filter</b></span></div>
+
+      <div class="vrow vcond">
+        <div class="vbadge">Value champion<span class="tier">SE Oklahoma St.</span></div>
+        <div class="vtext"><b>Still unbeaten on price.</b> Texans pay the in-state rate via SE's out-of-state waiver, full flight program under $50K, 90 min from Dallas, Southwest + Envoy pipeline. Only gap: volleyball is <b>intramural</b>, not a club team.</div>
+        <div class="vcost">~$133K<small>cheapest overall</small></div>
+      </div>
+
+      <div class="vrow vcond">
+        <div class="vbadge">Cheapest real pipeline<span class="tier">Elizabeth City St.</span></div>
+        <div class="vtext"><b>The biggest new discovery.</b> NC Promise drops out-of-state tuition to ~$5K/yr and its flight training is the cheapest anywhere — a genuine <b>United Aviate</b> pathway for the lowest all-in cost in the study. Trade-offs: <b>no men's volleyball</b>, small rural HBCU far from home.</div>
+        <div class="vcost">~$115K<small>+ United Aviate</small></div>
+      </div>
+
+      <div class="vrow vpick">
+        <div class="vbadge">Best value, BOTH filters<span class="tier">Eastern Kentucky</span></div>
+        <div class="vtext">The cheapest school with a <b>confirmed</b> pipeline (Republic + Allegiant) <b>and</b> a real men's club team — after EKU cut out-of-state tuition 40% in 2025. Lexington 30 min away. <b>Minnesota State Mankato (~$168K)</b> is even cheaper if its pipeline checks out.</div>
+        <div class="vcost">~$190K<small>pipeline + club ✓</small></div>
+      </div>
+
+      <div class="vrow vpick">
+        <div class="vbadge">Both filters, closest home<span class="tier">Louisiana Tech</span></div>
+        <div class="vtext">The nearest "everything" school to Houston — about a <b>4-hour drive</b>. Confirmed men's club volleyball, real regional pipeline, low cost of living. Verify the exact named airline agreements.</div>
+        <div class="vcost">~$205K<small>~4 hrs away</small></div>
+      </div>
+
+      <div class="vrow vpick">
+        <div class="vbadge">Deep pipeline + club, value<span class="tier">Southern Illinois</span></div>
+        <div class="vtext">Non-residents pay SIU's <b>in-state rate</b>, so a Texan gets a top-tier <b>United Aviate founding-partner</b> pipeline and a men's club team for near-in-state money. Only real cost is distance — it's a long trip home.</div>
+        <div class="vcost">~$205K<small>in-state rate</small></div>
+      </div>
+
+      <div class="vrow valt">
+        <div class="vbadge">Everything, deepest<span class="tier">Western Michigan · OU · UND</span></div>
+        <div class="vtext">If Jonathan wants the deepest, most-proven pipelines <b>with</b> a club team and can spend more: <b>Western Michigan (~$224K)</b>, <b>Oklahoma (~$270K)</b>, <b>North Dakota (~$212K)</b>, and <b>Liberty (~$244K)</b> all clear both filters with flagship programs.</div>
+        <div class="vcost">~$224K+<small>premium tier</small></div>
+      </div>
+
+      <div class="vrow vout">
+        <div class="vbadge">Fails the must-have<span class="tier">SFA · Ohio U · Moody …</span></div>
+        <div class="vtext">Cheap or convenient but <b>weak/unproven airline pipelines</b> — they don't clear Jonathan's non-negotiable. Stephen F. Austin, Ohio University (shrinking CommutAir), Moody (mission-only), Henderson, Green River, Vermont State, Academy College.</div>
+        <div class="vcost">—<small>screen out</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section>
+    <div class="eyebrow"><span class="no">02</span><h2>How Each Total Is Built</h2><span class="rule"></span></div>
+    <div class="method">
+      <div class="mchip"><div class="op">PPL</div><div class="lab">Anson Aviation</div><div class="val">≈ $20,000</div></div>
+      <div class="mchip"><div class="op">+ Flight</div><div class="lab">IR → CFI at university</div><div class="val">varies</div></div>
+      <div class="mchip"><div class="op">+ Tuition</div><div class="lab">Tuition &amp; fees × 4 yrs</div><div class="val">by tier</div></div>
+      <div class="mchip"><div class="op">+ Housing</div><div class="lab">Room &amp; board × 4 yrs</div><div class="val">by school</div></div>
+      <div class="mchip"><div class="op">+ Extras</div><div class="lab">Books, checkrides</div><div class="val">≈ $8K</div></div>
+    </div>
+    <p class="lead" style="margin-top:12px;">Flight column <b>includes</b> the ~$20K Anson PPL added on top of the university's Instrument-through-CFI training, so the flight figures are directly comparable. Public-school tuition uses the rate a <b>Texas resident</b> would actually pay — the <b>out-of-state</b> rate, or a lower effective rate where a school grants an automatic non-resident waiver/scholarship (noted in the table). Private tuition is the single published rate before merit aid.</p>
+  </section>
+
+  <!-- MASTER TABLE -->
+  <section>
+    <div class="eyebrow"><span class="no">03</span><h2>Master Table — All 70 Schools, Cheapest First</h2><span class="rule"></span></div>
+    <div class="viewtoggle">
+      <span class="vlabel">View</span>
+      <button class="vbtn active" data-v="cost" onclick="setView(this,'cost')">Cost &amp; Fit</button>
+      <button class="vbtn" data-v="adm" onclick="setView(this,'adm')">Admissions &amp; Program</button>
+      <span class="vhint">— toggle the money columns for acceptance rate, flight-seat gate &amp; SAT</span>
+    </div>
+    <div class="filters">
+      <button class="fbtn active" data-cat="all" onclick="setCat(this,'all')">All (70)</button>
+      <button class="fbtn" data-cat="both" onclick="setCat(this,'both')">Clears both ✓ (25)</button>
+      <button class="fbtn" data-cat="pipe" onclick="setCat(this,'pipe')">Strong pipeline (46)</button>
+      <button class="fbtn" data-cat="in" onclick="setCat(this,'in')">In-state</button>
+      <button class="fbtn" data-cat="out" onclick="setCat(this,'out')">Out-of-state public</button>
+      <button class="fbtn" data-cat="priv" onclick="setCat(this,'priv')">Private</button>
+      <select id="stateSel" class="fsel" onchange="setState(this.value)" aria-label="Filter by state">
+        <option value="all">◆ All states (39)</option>
+        <option value="AL">Alabama (1)</option><option value="AK">Alaska (1)</option><option value="AZ">Arizona (2)</option><option value="AR">Arkansas (1)</option><option value="CA">California (5)</option><option value="CO">Colorado (1)</option><option value="DE">Delaware (1)</option><option value="FL">Florida (5)</option><option value="GA">Georgia (1)</option><option value="IL">Illinois (2)</option><option value="IN">Indiana (2)</option><option value="IA">Iowa (1)</option><option value="KS">Kansas (1)</option><option value="KY">Kentucky (1)</option><option value="LA">Louisiana (1)</option><option value="MD">Maryland (1)</option><option value="MA">Massachusetts (1)</option><option value="MI">Michigan (2)</option><option value="MN">Minnesota (2)</option><option value="MS">Mississippi (1)</option><option value="MO">Missouri (2)</option><option value="MT">Montana (1)</option><option value="NE">Nebraska (2)</option><option value="NY">New York (2)</option><option value="NC">North Carolina (1)</option><option value="ND">North Dakota (1)</option><option value="OH">Ohio (4)</option><option value="OK">Oklahoma (3)</option><option value="PA">Pennsylvania (2)</option><option value="PR">Puerto Rico (1)</option><option value="SD">South Dakota (1)</option><option value="TN">Tennessee (1)</option><option value="TX">Texas (5)</option><option value="UT">Utah (3)</option><option value="VT">Vermont (1)</option><option value="VA">Virginia (2)</option><option value="WA">Washington (3)</option><option value="WV">West Virginia (1)</option><option value="WI">Wisconsin (1)</option>
+      </select>
+      <button class="fbtn" onclick="resetFilters()">Reset</button>
+    </div>
+    <p id="fcount" class="fcount"></p>
+    <div class="tablewrap">
+      <table id="master">
+        <thead><tr>
+          <th>School / Program</th><th>Nearest metro</th><th>Tier (TX lens)</th>
+          <th class="num c-cost">Tuition 4-yr</th><th class="num c-cost">Housing 4-yr</th><th class="num c-cost">Flight +PPL</th>
+          <th class="c-adm">Univ. accept. + flight gate</th><th class="c-adm">SAT (mid-50%)</th>
+          <th class="num">End-to-end</th>
+          <th>Airline pipeline</th><th>Club VB</th>
+        </tr></thead>
+        <tbody>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="NC">
+      <td class="school"><b> Elizabeth City State</b><span class="prog">BS Aviation Sci – Flight Ed</span><span class="code">Elizabeth City, NC</span></td>
+      <td class="near">Norfolk ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$20K</td>
+      <td class="num c-cost">~$40K</td>
+      <td class="num c-cost">~$47K</td>
+      <td class="c-adm adm-cell"><b class="acc">~70%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no secondary app; medical/capacity</span></div></td>
+      <td class="c-adm adm-cell sat">850–1070</td>
+      <td class="num total">~$115K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">United Aviate + Piedmont</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow rowchamp" data-tier="in" data-both="false" data-pipe="yes" data-state="OK">
+      <td class="school"><b>★ Southeastern Oklahoma St.</b><span class="prog">BS Aviation Sciences – Pro Pilot</span><span class="code">Durant, OK</span></td>
+      <td class="near">Dallas ~1.5h</td>
+      <td><span class="tpill t-in">In-state</span></td>
+      <td class="num c-cost">~$29K</td>
+      <td class="num c-cost">~$31K</td>
+      <td class="num c-cost">~$65K</td>
+      <td class="c-adm adm-cell"><b class="acc">~80%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">secondary app; cohort fills</span></div></td>
+      <td class="c-adm adm-cell sat">920–1120 (TO)</td>
+      <td class="num total">~$133K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Southwest + Envoy</div></td>
+      <td><span class="pill p-part">Intramural</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="PR">
+      <td class="school"><b> Inter American Univ. (PR)</b><span class="prog">BS Aircraft Systems Mgmt – Pilot</span><span class="code">Bayamon, PR</span></td>
+      <td class="near">San Juan ~30 min</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$28K</td>
+      <td class="num c-cost">~$36K</td>
+      <td class="num c-cost">~$67K</td>
+      <td class="c-adm adm-cell"><b class="acc">~43% (v)</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">School of Aeronautics (Part 141)</span></div></td>
+      <td class="c-adm adm-cell sat">not required</td>
+      <td class="num total">~$139K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">Latin-America oriented</div></td>
+      <td><span class="pill p-part">Varsity only</span><div class="pnote">varsity (LAI), no club</div></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="AR">
+      <td class="school"><b> Henderson State</b><span class="prog">BS Aviation</span><span class="code">Arkadelphia, AR</span></td>
+      <td class="near">Little Rock ~1h10</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$32K</td>
+      <td class="num c-cost">~$67K</td>
+      <td class="c-adm adm-cell"><b class="acc">~82%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no secondary app</span></div></td>
+      <td class="c-adm adm-cell sat">903–1073</td>
+      <td class="num total">~$155K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">no named cadet pathway</div></td>
+      <td><span class="pill p-part">Intramural</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="MS">
+      <td class="school"><b> Delta State</b><span class="prog">BCA Flight Operations</span><span class="code">Cleveland, MS</span></td>
+      <td class="near">Memphis ~2h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$40K</td>
+      <td class="num c-cost">~$34K</td>
+      <td class="num c-cost">~$84K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~99%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no added reqs; year-round</span></div></td>
+      <td class="c-adm adm-cell sat">~940–1190 (TO)</td>
+      <td class="num total">~$166K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">regional cadet (verify partners)</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="MN">
+      <td class="school"><b> Minnesota State, Mankato</b><span class="prog">BS Aviation – Pro Flight</span><span class="code">Mankato, MN</span></td>
+      <td class="near">Minneapolis ~1.5h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$40K</td>
+      <td class="num c-cost">~$72K</td>
+      <td class="c-adm adm-cell"><b class="acc">~91%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no secondary app; lab-seat waits</span></div></td>
+      <td class="c-adm adm-cell sat">1040–1180 (TO)</td>
+      <td class="num total">~$168K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">SkyWest/United/Endeavor-type (verify)</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="WA">
+      <td class="school"><b> Moody Aviation</b><span class="prog">Missionary Aviation Technology</span><span class="code">Spokane, WA</span></td>
+      <td class="near">Spokane metro</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$21K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~94% (faith)</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">limited mission cohort; faith reqs</span></div></td>
+      <td class="c-adm adm-cell sat">not required</td>
+      <td class="num total">~$175K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">MISSION aviation, no airline</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="NE">
+      <td class="school"><b> Univ. of Nebraska Kearney</b><span class="prog">BS Aviation – Pro Pilot</span><span class="code">Kearney, NE</span></td>
+      <td class="near">Lincoln ~2h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$36K</td>
+      <td class="num c-cost">~$52K</td>
+      <td class="num c-cost">~$80K</td>
+      <td class="c-adm adm-cell"><b class="acc">~89%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no secondary app</span></div></td>
+      <td class="c-adm adm-cell sat">905–1125</td>
+      <td class="num total">~$176K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">no named cadet pathway</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="MO">
+      <td class="school"><b> Central Missouri</b><span class="prog">BS Professional Pilot</span><span class="code">Warrensburg, MO</span></td>
+      <td class="near">Kansas City ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$56K</td>
+      <td class="num c-cost">~$38K</td>
+      <td class="num c-cost">~$75K</td>
+      <td class="c-adm adm-cell"><b class="acc">~69%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">graded gate (B's + FAA written)</span></div></td>
+      <td class="c-adm adm-cell sat">~1000–1210 (TO)</td>
+      <td class="num total">~$177K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">United Aviate/regionals (verify)</div></td>
+      <td><span class="pill p-unk">Verify</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="FL">
+      <td class="school"><b> Polk State College</b><span class="prog">BS Aerospace Sci – Pro Pilot</span><span class="code">Lakeland, FL</span></td>
+      <td class="near">Tampa ~40 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$40K</td>
+      <td class="num c-cost">~$72K</td>
+      <td class="num c-cost">~$62K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~95%+</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no cap; citizenship + lab form</span></div></td>
+      <td class="c-adm adm-cell sat">not required</td>
+      <td class="num total">~$182K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">R-ATP credential; no named cadet</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="WA">
+      <td class="school"><b> Green River College</b><span class="prog">BAS Aeronautical Sci – Pro Pilot</span><span class="code">Auburn, WA</span></td>
+      <td class="near">Seattle ~35 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$36K</td>
+      <td class="num c-cost">~$52K</td>
+      <td class="num c-cost">~$92K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~95%+</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">flight via partner FBOs</span></div></td>
+      <td class="c-adm adm-cell sat">not required</td>
+      <td class="num total">~$188K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">3rd-party FBO; no marquee cadet</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="in" data-both="false" data-pipe="yes" data-state="TX">
+      <td class="school"><b> Texas Southern</b><span class="prog">BS Aviation Sci Mgmt – Pro Pilot</span><span class="code">Houston, TX</span></td>
+      <td class="near">home city</td>
+      <td><span class="tpill t-in">In-state</span></td>
+      <td class="num c-cost">~$35K</td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~93%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">small fleet limits seats</span></div></td>
+      <td class="c-adm adm-cell sat">820–1000 (TO)</td>
+      <td class="num total">~$189K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">United Aviate / major</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="KY">
+      <td class="school"><b> Eastern Kentucky</b><span class="prog">BS Aviation – Pro Flight</span><span class="code">Richmond, KY</span></td>
+      <td class="near">Lexington ~30 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$54K</td>
+      <td class="num c-cost">~$43K</td>
+      <td class="num c-cost">~$85K</td>
+      <td class="c-adm adm-cell"><b class="acc">~78%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no special admit; cost-based labs</span></div></td>
+      <td class="c-adm adm-cell sat">880–1080</td>
+      <td class="num total">~$190K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Republic + Allegiant Accelerate</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="in" data-both="false" data-pipe="no" data-state="TX">
+      <td class="school"><b> Texas Woman's Univ.</b><span class="prog">BS Professional Pilot</span><span class="code">Denton, TX</span></td>
+      <td class="near">DFW ~40 min</td>
+      <td><span class="tpill t-in">In-state</span></td>
+      <td class="num c-cost">~$42K</td>
+      <td class="num c-cost">~$36K</td>
+      <td class="num c-cost">~$105K</td>
+      <td class="c-adm adm-cell"><b class="acc">~95%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">limited enrollment; flight-lab mtg</span></div></td>
+      <td class="c-adm adm-cell sat">TB (~930–1140)</td>
+      <td class="num total">~$191K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">US Aviation Acad. + USAF; new 2025</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="WI">
+      <td class="school"><b> UW Oshkosh (+FVTC)</b><span class="prog">BAS Aviation Mgmt (+FVTC flight)</span><span class="code">Oshkosh, WI</span></td>
+      <td class="near">Green Bay ~40 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$72K</td>
+      <td class="num c-cost">~$36K</td>
+      <td class="num c-cost">~$75K</td>
+      <td class="c-adm adm-cell"><b class="acc">~87%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">flight via Fox Valley Tech</span></div></td>
+      <td class="c-adm adm-cell sat">~1000–1180 (TO)</td>
+      <td class="num total">~$191K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">FVTC flight; no marquee cadet</div></td>
+      <td><span class="pill p-yes">Club</span><div class="pnote">10x NCVF national champ</div></td>
+    </tr>
+<tr class="srow" data-tier="in" data-both="false" data-pipe="no" data-state="TX">
+      <td class="school"><b> Stephen F. Austin</b><span class="prog">BS Aviation Sciences</span><span class="code">Nacogdoches, TX</span></td>
+      <td class="near">Tyler ~1h</td>
+      <td><span class="tpill t-in">In-state</span></td>
+      <td class="num c-cost">~$47K</td>
+      <td class="num c-cost">~$45K</td>
+      <td class="num c-cost">~$92K</td>
+      <td class="c-adm adm-cell"><b class="acc">~74%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">new; flying seats limited/competitive</span></div></td>
+      <td class="c-adm adm-cell sat">990–1050 (TO)</td>
+      <td class="num total">~$192K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">no named airline pathway</div></td>
+      <td><span class="pill p-part">Intramural</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="SD">
+      <td class="school"><b> South Dakota State</b><span class="prog">BS Aviation Ed – Pro Pilot</span><span class="code">Brookings, SD</span></td>
+      <td class="near">Sioux Falls ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$54K</td>
+      <td class="num c-cost">~$44K</td>
+      <td class="num c-cost">~$86K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~99%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">apply to SDSU; no separate app</span></div></td>
+      <td class="c-adm adm-cell sat">1040–1300 (TO)</td>
+      <td class="num total">~$192K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">owned fleet, no named partners</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="MT">
+      <td class="school"><b> Rocky Mountain College</b><span class="prog">BS Aviation – Flight</span><span class="code">Billings, MT</span></td>
+      <td class="near">Bozeman ~2h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$68K</td>
+      <td class="num c-cost">~$38K</td>
+      <td class="num c-cost">~$78K</td>
+      <td class="c-adm adm-cell"><b class="acc">~73%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">flight slots assessed each March</span></div></td>
+      <td class="c-adm adm-cell sat">990–1240 (TO)</td>
+      <td class="num total">~$192K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Delta Propel + SkyWest/Endeavor</div></td>
+      <td><span class="pill p-part">Intramural</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="WV">
+      <td class="school"><b> Fairmont State</b><span class="prog">BS Aviation – Pro Flight</span><span class="code">Fairmont, WV</span></td>
+      <td class="near">Morgantown ~25 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$68K</td>
+      <td class="num c-cost">~$42K</td>
+      <td class="num c-cost">~$80K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~99%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">separate flight application</span></div></td>
+      <td class="c-adm adm-cell sat">830–1040 (TO)</td>
+      <td class="num total">~$198K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">growing, no named cadet yet</div></td>
+      <td><span class="pill p-unk">Verify</span><div class="pnote">confirm men's club</div></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="KS">
+      <td class="school"><b> Kansas State (Salina)</b><span class="prog">BS Professional Pilot</span><span class="code">Salina, KS</span></td>
+      <td class="near">Wichita ~1.5h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$56K</td>
+      <td class="num c-cost">~$46K</td>
+      <td class="num c-cost">~$89K</td>
+      <td class="c-adm adm-cell"><b class="acc">~79%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">'Selective Admissions'; ~120/yr</span></div></td>
+      <td class="c-adm adm-cell sat">1040–1260 (TO)</td>
+      <td class="num total">~$199K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Delta Propel (new 2026)</div></td>
+      <td><span class="pill p-part">Intramural</span><div class="pnote">NCVF club at Manhattan, not Salina</div></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="GA">
+      <td class="school"><b> Middle Georgia State</b><span class="prog">BS Aviation Sci & Mgmt – Flight</span><span class="code">Macon/Eastman, GA</span></td>
+      <td class="near">Atlanta ~1.5h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$67K</td>
+      <td class="num c-cost">~$46K</td>
+      <td class="num c-cost">~$81K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~99%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">academic gateway + flight-ops OK</span></div></td>
+      <td class="c-adm adm-cell sat">940–1180</td>
+      <td class="num total">~$202K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Delta Propel + United Aviate</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="LA">
+      <td class="school"><b> Louisiana Tech</b><span class="prog">BS Professional Aviation</span><span class="code">Ruston, LA</span></td>
+      <td class="near">Shreveport ~1h10</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$86K</td>
+      <td class="num c-cost">~$35K</td>
+      <td class="num c-cost">~$76K</td>
+      <td class="c-adm adm-cell"><b class="acc">~73%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">admitted majors enter directly</span></div></td>
+      <td class="c-adm adm-cell sat">1045–1290 (TO)</td>
+      <td class="num total">~$205K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">regional agreements (verify)</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="UT">
+      <td class="school"><b> Utah Valley Univ.</b><span class="prog">BS Aviation Sci – Pro Pilot</span><span class="code">Orem, UT</span></td>
+      <td class="near">Salt Lake City ~45 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$76K</td>
+      <td class="num c-cost">~$38K</td>
+      <td class="num c-cost">~$83K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~100%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">per-sem flight app; 3.0 GPA; capped</span></div></td>
+      <td class="c-adm adm-cell sat">open-adm</td>
+      <td class="num total">~$205K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">SkyWest + partners (verify)</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="IL">
+      <td class="school"><b> Southern Illinois</b><span class="prog">BS Aviation Flight</span><span class="code">Carbondale, IL</span></td>
+      <td class="near">St. Louis ~1h45</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$54K</td>
+      <td class="num c-cost">~$45K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~90%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">10-pt ranked pool; Nov 1</span></div></td>
+      <td class="c-adm adm-cell sat">910–1140 (TO)</td>
+      <td class="num total">~$205K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">Aviate(founding)+Envoy+Republic+SkyWest</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="MD">
+      <td class="school"><b> Univ. of Maryland Eastern Shore</b><span class="prog">BS Aviation Sci – Pro Pilot</span><span class="code">Princess Anne, MD</span></td>
+      <td class="near">Norfolk ~2.5h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$84K</td>
+      <td class="num c-cost">~$46K</td>
+      <td class="num c-cost">~$68K</td>
+      <td class="c-adm adm-cell"><b class="acc">~62%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">seats limited / 'filling fast'</span></div></td>
+      <td class="c-adm adm-cell sat">850–1010 (TO)</td>
+      <td class="num total">~$206K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">Alaska True North + Piedmont</div></td>
+      <td><span class="pill p-part">Varsity only</span><div class="pnote">D-I varsity, no club</div></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="ND">
+      <td class="school"><b> University of North Dakota</b><span class="prog">BS Commercial Aviation</span><span class="code">Grand Forks, ND</span></td>
+      <td class="near">Fargo ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$62K</td>
+      <td class="num c-cost">~$44K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~77%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">flight seats fill by deposit date</span></div></td>
+      <td class="c-adm adm-cell sat">1130–1270 (TO)</td>
+      <td class="num total">~$212K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">deepest in the country</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="MA">
+      <td class="school"><b> Bridgewater State</b><span class="prog">BS Aviation Sci – Flight Training</span><span class="code">Bridgewater, MA</span></td>
+      <td class="near">Boston ~45 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$68K</td>
+      <td class="num c-cost">~$54K</td>
+      <td class="num c-cost">~$85K</td>
+      <td class="c-adm adm-cell"><b class="acc">~89%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">no documented cap; verify</span></div></td>
+      <td class="c-adm adm-cell sat">1040–1230 (TO)</td>
+      <td class="num total">~$215K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Cape Air + Republic (verify)</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="IN">
+      <td class="school"><b> Indiana State</b><span class="prog">BS Pro Aviation Flight Tech</span><span class="code">Terre Haute, IN</span></td>
+      <td class="near">Indianapolis ~1h15</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$90K</td>
+      <td class="num c-cost">~$43K</td>
+      <td class="num c-cost">~$75K</td>
+      <td class="c-adm adm-cell"><b class="acc">~92%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no separate app/cap</span></div></td>
+      <td class="c-adm adm-cell sat">test-blind</td>
+      <td class="num total">~$216K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Republic cadet</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="DE">
+      <td class="school"><b> Delaware State</b><span class="prog">BS Aviation – Pro Pilot</span><span class="code">Dover, DE</span></td>
+      <td class="near">Philadelphia ~1.5h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$74K</td>
+      <td class="num c-cost">~$54K</td>
+      <td class="num c-cost">~$80K</td>
+      <td class="c-adm adm-cell"><b class="acc">~62%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">pro-pilot 'not accepting new' — verify</span></div></td>
+      <td class="c-adm adm-cell sat">860–1070 (TO)</td>
+      <td class="num total">~$216K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">United Aviate (2023)</div></td>
+      <td><span class="pill p-part">Intramural</span><div class="pnote">confirm club vs intramural</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="PA">
+      <td class="school"><b> Eastern Mennonite (Lancaster)</b><span class="prog">BS Aviation & Leadership</span><span class="code">Lancaster, PA</span></td>
+      <td class="near">Philadelphia ~1.5h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$66K</td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~63% (v)</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">capped cohort; interview + disc. flight</span></div></td>
+      <td class="c-adm adm-cell sat">1010–1230 (TO)</td>
+      <td class="num total">~$220K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">no named cadet</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="UT">
+      <td class="school"><b> Southern Utah</b><span class="prog">BS Aviation – Pro Pilot</span><span class="code">Cedar City, UT</span></td>
+      <td class="near">Las Vegas ~2.5h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$90K</td>
+      <td class="num c-cost">~$34K</td>
+      <td class="num c-cost">~$90K</td>
+      <td class="c-adm adm-cell"><b class="acc">~81%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">separate app; 'can fill'</span></div></td>
+      <td class="c-adm adm-cell sat">1030–1240 (TB)</td>
+      <td class="num total">~$222K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">SkyWest tie (verify formal)</div></td>
+      <td><span class="pill p-unk">Verify</span><div class="pnote">confirm men's club</div></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="VT">
+      <td class="school"><b> Vermont State (Vermont Tech)</b><span class="prog">BS Professional Pilot Technology</span><span class="code">Williston, VT</span></td>
+      <td class="near">Burlington ~15 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$74K</td>
+      <td class="num c-cost">~$50K</td>
+      <td class="num c-cost">~$90K</td>
+      <td class="c-adm adm-cell"><b class="acc">~82%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">single flight provider; verify seats</span></div></td>
+      <td class="c-adm adm-cell sat">test-optional</td>
+      <td class="num total">~$222K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">flight vendor, no airline cadet</div></td>
+      <td><span class="pill p-part">Intramural</span><div class="pnote">confirm men's club</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="CA">
+      <td class="school"><b> California Aeronautical</b><span class="prog">BS Aeronautical Sci – Pro Pilot</span><span class="code">Bakersfield, CA</span></td>
+      <td class="near">Los Angeles ~2h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$70K</td>
+      <td class="num c-cost">~$44K</td>
+      <td class="num c-cost">~$100K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~95%+</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">flight is core; FAA gates only</span></div></td>
+      <td class="c-adm adm-cell sat">not required</td>
+      <td class="num total">~$222K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">SkyWest Elite partnership</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="MI">
+      <td class="school"><b> Western Michigan</b><span class="prog">BS Aviation Flight Science</span><span class="code">Kalamazoo, MI</span></td>
+      <td class="near">Chicago ~2.5h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$74K</td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$94K</td>
+      <td class="c-adm adm-cell"><b class="acc">~85%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">competitive-admit major; EA Dec 15</span></div></td>
+      <td class="c-adm adm-cell sat">990–1220 (TO)</td>
+      <td class="num total">~$224K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">Aviate+Propel+Allegiant+Envoy+Republic+SkyWest</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="UT">
+      <td class="school"><b> Utah State</b><span class="prog">BS Aviation Tech – Pro Pilot</span><span class="code">Logan, UT</span></td>
+      <td class="near">Salt Lake City ~1h25</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$96K</td>
+      <td class="num c-cost">~$36K</td>
+      <td class="num c-cost">~$88K</td>
+      <td class="c-adm adm-cell"><b class="acc">~94%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">direct admit; seats fill fast</span></div></td>
+      <td class="c-adm adm-cell sat">1060–1300 (TO)</td>
+      <td class="num total">~$228K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">SkyWest Cadet</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="TN">
+      <td class="school"><b> Middle Tennessee State</b><span class="prog">BS Aerospace – Pro Pilot</span><span class="code">Murfreesboro, TN</span></td>
+      <td class="near">Nashville ~40 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$113K</td>
+      <td class="num c-cost">~$38K</td>
+      <td class="num c-cost">~$73K</td>
+      <td class="c-adm adm-cell"><b class="acc">~68%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">flight-lab competitive; 3.0 GPA</span></div></td>
+      <td class="c-adm adm-cell sat">1000–1230 (TO)</td>
+      <td class="num total">~$232K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Delta partnership (confirmed)</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="OH">
+      <td class="school"><b> Bowling Green State</b><span class="prog">BS Aviation – Flight Tech & Ops</span><span class="code">Bowling Green, OH</span></td>
+      <td class="near">Toledo ~25 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$84K</td>
+      <td class="num c-cost">~$44K</td>
+      <td class="num c-cost">~$100K</td>
+      <td class="c-adm adm-cell"><b class="acc">~81%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">admit to BGSU = admit to aviation</span></div></td>
+      <td class="c-adm adm-cell sat">1020–1300 (TO)</td>
+      <td class="num total">~$236K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Republic RJet Cadet</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="NE">
+      <td class="school"><b> Univ. of Nebraska Omaha</b><span class="prog">BS Aviation – Pro Flight</span><span class="code">Omaha, NE</span></td>
+      <td class="near">Lincoln ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$108K</td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$75K</td>
+      <td class="c-adm adm-cell"><b class="acc">~87%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no separate application</span></div></td>
+      <td class="c-adm adm-cell sat">1040–1240 (TO)</td>
+      <td class="num total">~$239K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Southwest 225 + United Aviate + Envoy</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="NY">
+      <td class="school"><b> Farmingdale State</b><span class="prog">BS Aero Science – Pro Pilot</span><span class="code">Farmingdale, NY</span></td>
+      <td class="near">NYC ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$79K</td>
+      <td class="num c-cost">~$62K</td>
+      <td class="num c-cost">~$90K</td>
+      <td class="c-adm adm-cell"><b class="acc">~69%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">'highly selective'; fall-only Jan 15</span></div></td>
+      <td class="c-adm adm-cell sat">1020–1200 (TO)</td>
+      <td class="num total">~$239K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">established R-ATP (verify tracks)</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="priv" data-both="true" data-pipe="yes" data-state="VA">
+      <td class="school"><b> Liberty University</b><span class="prog">BS Aeronautics – Commercial (Flight)</span><span class="code">Lynchburg, VA</span></td>
+      <td class="near">Roanoke ~1h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$98K</td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$90K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~99%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">large fleet; medical/TSA gates</span></div></td>
+      <td class="c-adm adm-cell sat">TB (~1040–1250)</td>
+      <td class="num total">~$244K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">new Delta Propel + United Aviate + regionals</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="FL">
+      <td class="school"><b> Broward College</b><span class="prog">BS Aerospace Sci – Pro Pilot</span><span class="code">Pembroke Pines, FL</span></td>
+      <td class="near">Miami ~40 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$71K</td>
+      <td class="num c-cost">~$80K</td>
+      <td class="num c-cost">~$89K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~95%+</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">open to admitted; TSA check</span></div></td>
+      <td class="c-adm adm-cell sat">not required</td>
+      <td class="num total">~$248K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">JetBlue Gateway</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="MN">
+      <td class="school"><b> Academy College</b><span class="prog">BS Aviation – Flight</span><span class="code">Bloomington, MN</span></td>
+      <td class="near">Minneapolis ~15 min</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$84K</td>
+      <td class="num c-cost">~$58K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~95%+</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">career college; open to enrolled</span></div></td>
+      <td class="c-adm adm-cell sat">not required</td>
+      <td class="num total">~$248K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">tiny career college</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="WA">
+      <td class="school"><b> Central Washington</b><span class="prog">BS Aviation – Pro Pilot</span><span class="code">Ellensburg, WA</span></td>
+      <td class="near">Seattle ~1h45</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$102K</td>
+      <td class="num c-cost">~$50K</td>
+      <td class="num c-cost">~$90K</td>
+      <td class="c-adm adm-cell"><b class="acc">~90%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">app+essay; ~300 apps/~65 slots</span></div></td>
+      <td class="c-adm adm-cell sat">930–1150 (TB)</td>
+      <td class="num total">~$250K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">SkyWest/Horizon-Alaska/Envoy</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="OH">
+      <td class="school"><b> Ohio University</b><span class="prog">BS Aviation – Flight</span><span class="code">Athens, OH</span></td>
+      <td class="near">Columbus ~1h15</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$102K</td>
+      <td class="num c-cost">~$60K</td>
+      <td class="num c-cost">~$80K</td>
+      <td class="c-adm adm-cell"><b class="acc">~85%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">'highly selective'; supplemental app</span></div></td>
+      <td class="c-adm adm-cell sat">1100–1290 (TO)</td>
+      <td class="num total">~$250K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">CommutAir only, shrinking</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="AK">
+      <td class="school"><b> Univ. of Alaska Anchorage</b><span class="prog">BS Aviation Tech – Pro Piloting</span><span class="code">Anchorage, AK</span></td>
+      <td class="near">Anchorage metro</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$104K</td>
+      <td class="num c-cost">~$56K</td>
+      <td class="num c-cost">~$85K</td>
+      <td class="c-adm adm-cell"><b class="acc">~67%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">declared major; no cap</span></div></td>
+      <td class="c-adm adm-cell sat">test-blind</td>
+      <td class="num total">~$253K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">in-state carriers (Ravn, Alaska)</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="yes" data-state="OK">
+      <td class="school"><b> Oklahoma State</b><span class="prog">BS Aviation Sci – Pro Pilot</span><span class="code">Stillwater, OK</span></td>
+      <td class="near">OKC ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$102K</td>
+      <td class="num c-cost">~$50K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~75%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">secondary app; ~85 seats/yr, fall</span></div></td>
+      <td class="c-adm adm-cell sat">1040–1240 (TO)</td>
+      <td class="num total">~$258K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">deep</div></td>
+      <td><span class="pill p-unk">Verify</span><div class="pnote">confirm club vs intramural</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="NY">
+      <td class="school"><b> Vaughn College</b><span class="prog">BS Aircraft Operations – Pro Pilot</span><span class="code">Flushing (Queens), NY</span></td>
+      <td class="near">NYC (in metro)</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$106K</td>
+      <td class="num c-cost">~$56K</td>
+      <td class="num c-cost">~$88K</td>
+      <td class="c-adm adm-cell"><b class="acc">~85%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">flight via Heritage Flight Academy</span></div></td>
+      <td class="c-adm adm-cell sat">909–1293 (TO)</td>
+      <td class="num total">~$258K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">JetBlue Gateway</div></td>
+      <td><span class="pill p-unk">Verify</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="CO">
+      <td class="school"><b> MSU Denver</b><span class="prog">BS Aviation – Pro Flight Officer</span><span class="code">Denver, CO</span></td>
+      <td class="near">Denver metro</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$106K</td>
+      <td class="num c-cost">~$68K</td>
+      <td class="num c-cost">~$77K</td>
+      <td class="c-adm adm-cell"><b class="acc">Open ~99%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">no cap; self-arranged flight school</span></div></td>
+      <td class="c-adm adm-cell sat">910–1130</td>
+      <td class="num total">~$259K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">United Aviate at United's DEN hub</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="OH">
+      <td class="school"><b> Kent State</b><span class="prog">BS Aeronautics – Pro Pilot (PROP)</span><span class="code">Kent, OH</span></td>
+      <td class="near">Cleveland ~40 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$96K</td>
+      <td class="num c-cost">~$56K</td>
+      <td class="num c-cost">~$100K</td>
+      <td class="c-adm adm-cell"><b class="acc">~87%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">Casper screen; ~100 cohort</span></div></td>
+      <td class="c-adm adm-cell sat">1000–1230 (TO)</td>
+      <td class="num total">~$260K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">Aviate+Propel+SW225+JetBlue+Republic</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="MI">
+      <td class="school"><b> Andrews University</b><span class="prog">BS Aviation – Flight</span><span class="code">Berrien Springs, MI</span></td>
+      <td class="near">South Bend ~20 min</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$134K</td>
+      <td class="num c-cost">~$40K</td>
+      <td class="num c-cost">~$84K</td>
+      <td class="c-adm adm-cell"><b class="acc">~87%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">apply to Aviation Dept; probationary</span></div></td>
+      <td class="c-adm adm-cell sat">1070–1370 (TO)</td>
+      <td class="num total">~$266K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">mission-oriented</div></td>
+      <td><span class="pill p-part">Intramural</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="OK">
+      <td class="school"><b> Oklahoma (OU)</b><span class="prog">BS Aviation – Pro Flight</span><span class="code">Norman, OK</span></td>
+      <td class="near">OKC ~25 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$112K</td>
+      <td class="num c-cost">~$52K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~77%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">limited fall slots; waitlist</span></div></td>
+      <td class="c-adm adm-cell sat">1160–1320 (TO)</td>
+      <td class="num total">~$270K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">Aviate+Envoy+PSA+Delta+SW</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="CA">
+      <td class="school"><b> San Diego Christian</b><span class="prog">BS Aviation – Pro Pilot</span><span class="code">Santee, CA</span></td>
+      <td class="near">San Diego ~25 min</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$132K</td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$82K</td>
+      <td class="c-adm adm-cell"><b class="acc">~63%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">partnership flight; medical gate</span></div></td>
+      <td class="c-adm adm-cell sat">910–1120</td>
+      <td class="num total">~$270K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">dated American Eagle tie</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="IN">
+      <td class="school"><b> Purdue</b><span class="prog">BS Professional Flight Technology</span><span class="code">W. Lafayette, IN</span></td>
+      <td class="near">Indianapolis ~1h</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$115K</td>
+      <td class="num c-cost">~$55K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~50%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">direct-admit major; ~2:1 apps:seats</span></div></td>
+      <td class="c-adm adm-cell sat">1210–1470</td>
+      <td class="num total">~$276K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">United Aviate</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="AZ">
+      <td class="school"><b> Arizona State</b><span class="prog">BS Aero Mgmt Tech – Pro Flight</span><span class="code">Mesa, AZ</span></td>
+      <td class="near">Phoenix ~30 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$126K</td>
+      <td class="num c-cost">~$64K</td>
+      <td class="num c-cost">~$105K</td>
+      <td class="c-adm adm-cell"><b class="acc">~90%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">two-stage pro-flight admit</span></div></td>
+      <td class="c-adm adm-cell sat">1130–1360 (TO)</td>
+      <td class="num total">~$283K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">AeroGuard partner academy</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="out" data-both="false" data-pipe="no" data-state="CA">
+      <td class="school"><b> San Jose State</b><span class="prog">BS Aviation – Pro Flight</span><span class="code">San Jose, CA</span></td>
+      <td class="near">San Francisco ~50 min</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$84K</td>
+      <td class="num c-cost">~$76K</td>
+      <td class="num c-cost">~$115K</td>
+      <td class="c-adm adm-cell"><b class="acc">~80%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">'not impacted'; ~2.7 GPA to declare</span></div></td>
+      <td class="c-adm adm-cell sat">TB (~1010–1240)</td>
+      <td class="num total">~$283K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">small/new pro-flight (verify Aviate)</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="OH">
+      <td class="school"><b> Ohio State</b><span class="prog">BS Aviation – Pro Pilot</span><span class="code">Columbus, OH</span></td>
+      <td class="near">Columbus metro</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$122K</td>
+      <td class="num c-cost">~$61K</td>
+      <td class="num c-cost">~$93K</td>
+      <td class="c-adm adm-cell"><b class="acc">~51%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">rubric-scored; ~150 seats; waitlist</span></div></td>
+      <td class="c-adm adm-cell sat">1330–1480 (TO)</td>
+      <td class="num total">~$284K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">Aviate+Envoy/PSA+Propel+Republic</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="IA">
+      <td class="school"><b> Dubuque</b><span class="prog">BS Flight Operations</span><span class="code">Dubuque, IA</span></td>
+      <td class="near">Cedar Rapids ~1.25h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$148K</td>
+      <td class="num c-cost">~$46K</td>
+      <td class="num c-cost">~$85K</td>
+      <td class="c-adm adm-cell"><b class="acc">~66% (v)</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">majors + non-majors; in-house fleet</span></div></td>
+      <td class="c-adm adm-cell sat">970–1180 (TO)</td>
+      <td class="num total">~$287K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">airline agreements (verify)</div></td>
+      <td><span class="pill p-part">Intramural</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="VA">
+      <td class="school"><b> Averett University</b><span class="prog">BS Aeronautics – Flight</span><span class="code">Danville, VA</span></td>
+      <td class="near">Greensboro ~45 min</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$152K</td>
+      <td class="num c-cost">~$46K</td>
+      <td class="num c-cost">~$85K</td>
+      <td class="c-adm adm-cell"><b class="acc">~48%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">compliance-based, not competitive</span></div></td>
+      <td class="c-adm adm-cell sat">850–1170</td>
+      <td class="num total">~$291K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Piedmont -> American</div></td>
+      <td><span class="pill p-part">Varsity only</span><div class="pnote">D-III varsity, no club</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="CA">
+      <td class="school"><b> California Baptist</b><span class="prog">BS Aviation Flight</span><span class="code">Riverside, CA</span></td>
+      <td class="near">Los Angeles ~1h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$156K</td>
+      <td class="num c-cost">~$48K</td>
+      <td class="num c-cost">~$83K</td>
+      <td class="c-adm adm-cell"><b class="acc">~82% (v)</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">'Next Steps' medical/screen; no cap</span></div></td>
+      <td class="c-adm adm-cell sat">1040–1240 (TO)</td>
+      <td class="num total">~$295K</td>
+      <td><span class="pill p-no">Weak</span><div class="pnote">no named cadet found</div></td>
+      <td><span class="pill p-yes">Club</span><div class="pnote">club + D-I varsity</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="CA">
+      <td class="school"><b> William Jessup</b><span class="prog">BS Aviation (Pro Pilot)</span><span class="code">Rocklin, CA</span></td>
+      <td class="near">Sacramento ~25 min</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$146K</td>
+      <td class="num c-cost">~$50K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~77%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">new program; no competitive app</span></div></td>
+      <td class="c-adm adm-cell sat">1020–1230 (TO)</td>
+      <td class="num total">~$302K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">brand-new academy</div></td>
+      <td><span class="pill p-part">Varsity only</span><div class="pnote">new varsity, no club</div></td>
+    </tr>
+<tr class="srow rowboth" data-tier="out" data-both="true" data-pipe="yes" data-state="AL">
+      <td class="school"><b> Auburn University</b><span class="prog">BS Aviation – Pro Flight</span><span class="code">Auburn, AL</span></td>
+      <td class="near">Atlanta ~1h50</td>
+      <td><span class="tpill t-out">Out-of-state public</span></td>
+      <td class="num c-cost">~$140K</td>
+      <td class="num c-cost">~$59K</td>
+      <td class="num c-cost">~$97K</td>
+      <td class="c-adm adm-cell"><b class="acc">~51%</b><div class="gline"><span class="pill p-no">Selective</span><span class="gnote">secondary app; ~120+20 seats; Nov 15</span></div></td>
+      <td class="c-adm adm-cell sat">1240–1380 (TO)</td>
+      <td class="num total">~$304K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">United Aviate + PSA</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="priv" data-both="true" data-pipe="yes" data-state="TX">
+      <td class="school"><b> LeTourneau</b><span class="prog">BS Professional Flight</span><span class="code">Longview, TX</span></td>
+      <td class="near">Shreveport ~45 min</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$156K</td>
+      <td class="num c-cost">~$44K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~41%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">admitted majors proceed; finite fleet</span></div></td>
+      <td class="c-adm adm-cell sat">1130–1380 (TO)</td>
+      <td class="num total">~$310K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">97% placement</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="IL">
+      <td class="school"><b> Lewis University</b><span class="prog">BS Aviation Flight Management</span><span class="code">Romeoville, IL</span></td>
+      <td class="near">Chicago ~1h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$158K</td>
+      <td class="num c-cost">~$50K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~73%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">3.0 GPA gate above admission</span></div></td>
+      <td class="c-adm adm-cell sat">990–1220 (TO)</td>
+      <td class="num total">~$314K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">United Aviate + Spirit + regionals</div></td>
+      <td><span class="pill p-part">Varsity only</span><div class="pnote">D-I varsity, no club</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="no" data-state="PA">
+      <td class="school"><b> Marywood</b><span class="prog">BS Aviation Mgmt – Pilot/Flight Ops</span><span class="code">Scranton, PA</span></td>
+      <td class="near">Philadelphia ~2h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$154K</td>
+      <td class="num c-cost">~$62K</td>
+      <td class="num c-cost">~$102K</td>
+      <td class="c-adm adm-cell"><b class="acc">~61%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">flight via flyGATEWAY; medical</span></div></td>
+      <td class="c-adm adm-cell sat">1070–1240 (TO)</td>
+      <td class="num total">~$326K</td>
+      <td><span class="pill p-part">Emerging</span><div class="pnote">flyGATEWAY, expanding</div></td>
+      <td><span class="pill p-part">Varsity only</span><div class="pnote">D-III varsity, no club</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="FL">
+      <td class="school"><b> Florida Tech</b><span class="prog">BS Aeronautical Sci – Flight</span><span class="code">Melbourne, FL</span></td>
+      <td class="near">Orlando ~1h15</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$184K</td>
+      <td class="num c-cost">~$60K</td>
+      <td class="num c-cost">~$75K</td>
+      <td class="c-adm adm-cell"><b class="acc">~58%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">direct-admit; capacity/fee managed</span></div></td>
+      <td class="c-adm adm-cell sat">1130–1310 (TO)</td>
+      <td class="num total">~$327K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">10 pathways (United/Delta/JetBlue/Envoy/PSA...)</div></td>
+      <td><span class="pill p-unk">Verify</span><div class="pnote">men's club unconfirmed</div></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="FL">
+      <td class="school"><b> Jacksonville University</b><span class="prog">BS Aviation Mgmt & Flight Ops</span><span class="code">Jacksonville, FL</span></td>
+      <td class="near">Jacksonville metro</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$200K</td>
+      <td class="num c-cost">~$69K</td>
+      <td class="num c-cost">~$82K</td>
+      <td class="c-adm adm-cell"><b class="acc">~57%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">no secondary app; airline pathways</span></div></td>
+      <td class="c-adm adm-cell sat">1110–1260 (TO)</td>
+      <td class="num total">~$359K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Delta Propel + JetBlue Gateway</div></td>
+      <td><span class="pill p-no">None</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="AZ">
+      <td class="school"><b> Embry-Riddle · Prescott</b><span class="prog">BS Aeronautical Science</span><span class="code">Prescott, AZ</span></td>
+      <td class="near">Phoenix ~1.5h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$184K</td>
+      <td class="num c-cost">~$68K</td>
+      <td class="num c-cost">~$105K</td>
+      <td class="c-adm adm-cell"><b class="acc">~77%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">any Aero Sci student flies</span></div></td>
+      <td class="c-adm adm-cell sat">1153–1348 (TO)</td>
+      <td class="num total">~$360K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">deepest</div></td>
+      <td><span class="pill p-unk">Verify</span></td>
+    </tr>
+<tr class="srow" data-tier="priv" data-both="false" data-pipe="yes" data-state="FL">
+      <td class="school"><b> Embry-Riddle · Daytona</b><span class="prog">BS Aeronautical Science</span><span class="code">Daytona Beach, FL</span></td>
+      <td class="near">Orlando ~1h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$184K</td>
+      <td class="num c-cost">~$71K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~66%</b><div class="gline"><span class="pill p-yes">Open</span><span class="gnote">direct to Dept. of Flight</span></div></td>
+      <td class="c-adm adm-cell sat">1140–1350</td>
+      <td class="num total">~$361K</td>
+      <td><span class="pill p-top">Deep</span><div class="pnote">deepest</div></td>
+      <td><span class="pill p-part">Intramural</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="priv" data-both="true" data-pipe="yes" data-state="MO">
+      <td class="school"><b> Saint Louis Univ. (Parks)</b><span class="prog">BS Flight Science</span><span class="code">St. Louis, MO</span></td>
+      <td class="near">St. Louis metro</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$202K</td>
+      <td class="num c-cost">~$54K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~75%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">no secondary app; fleet managed</span></div></td>
+      <td class="c-adm adm-cell sat">1130–1340</td>
+      <td class="num total">~$362K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">United Aviate + regionals</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+<tr class="srow rowboth" data-tier="priv" data-both="true" data-pipe="yes" data-state="TX">
+      <td class="school"><b> Baylor</b><span class="prog">BS Aviation Sciences</span><span class="code">Waco, TX</span></td>
+      <td class="near">Dallas/Austin ~1.5h</td>
+      <td><span class="tpill t-priv">Private</span></td>
+      <td class="num c-cost">~$254K</td>
+      <td class="num c-cost">~$67K</td>
+      <td class="num c-cost">~$98K</td>
+      <td class="c-adm adm-cell"><b class="acc">~51%</b><div class="gline"><span class="pill p-part">Competitive</span><span class="gnote">separate goBAYLOR app; fall cohort</span></div></td>
+      <td class="c-adm adm-cell sat">1210–1400</td>
+      <td class="num total">~$427K</td>
+      <td><span class="pill p-yes">Solid</span><div class="pnote">Envoy</div></td>
+      <td><span class="pill p-yes">Club</span></td>
+    </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span class="item"><span class="sw" style="background:var(--in)"></span>In-state (TX publics + OK waiver)</span>
+      <span class="item"><span class="sw" style="background:var(--out)"></span>Out-of-state public</span>
+      <span class="item"><span class="sw" style="background:var(--priv)"></span>Private</span>
+      <span class="item"><span class="sw" style="background:var(--green)"></span>Green edge = clears both filters</span>
+      <span class="item"><span class="sw" style="background:var(--magenta)"></span>Magenta edge = value champion</span>
+    </div>
+    <p class="lead" style="margin-top:10px;">Pipeline: <b>Deep</b> = multiple proven major/regional cadet pathways · <b>Solid</b> = a real named pathway or two · <b>Emerging</b> = new/single/small · <b>Weak</b> = little or no named airline pipeline (fails the must-have). "Club" volleyball = a dedicated NCVF/collegiate club men's team; "Varsity only" means there's a recruited team but no walk-on club.</p>
+    <p class="lead" style="margin-top:8px;">Switch to the <b>Admissions &amp; Program</b> view for each school's pilot degree name, university acceptance rate, SAT mid-50%, and — the part that matters most for a pilot — the <b>flight-seat gate</b>: <b>Open</b> = any admitted student can start flying · <b>Competitive</b> = extra academic hurdles or a secondary step · <b>Selective</b> = capped cohort / ranked secondary application. Watch the inversion: several schools are easy to get into yet run a tight flight gate (Auburn, Ohio State, Kent State, Western Michigan, Farmingdale, Central Washington, Kansas State, SIU). SAT ranges are soft — most programs are test-optional or test-blind, so GPA + the flight gate matter more.</p>
+  </section>
+
+  <!-- GUIDANCE -->
+  <section>
+    <div class="eyebrow"><span class="no">04</span><h2>Helping Jonathan Decide</h2><span class="rule"></span></div>
+    <div class="notes">
+      <div class="note">
+        <h4><span class="dot" style="background:var(--magenta)"></span>The fork is still volleyball</h4>
+        <p>If <b>intramural</b> volleyball (or starting a club) is acceptable, <b>Southeastern Oklahoma wins outright</b> at ~$133K, and <b>Elizabeth City (~$115K)</b> is the cheapest with a real pipeline. If a <b>dedicated club team</b> is required, the value leaders become <b>Eastern Kentucky, Minnesota State Mankato, Louisiana Tech and Southern Illinois</b>.</p>
+      </div>
+      <div class="note">
+        <h4><span class="dot" style="background:var(--green)"></span>What the wider search changed</h4>
+        <p>The original study's best "both-filters" pick was North Dakota at ~$212K. The full field beats it several times over: <b>MNSU ~$168K</b>, <b>EKU ~$190K</b>, <b>Louisiana Tech ~$205K</b>, <b>Utah Valley ~$205K</b>, <b>SIU ~$205K</b> — all clear both filters for less.</p>
+      </div>
+      <div class="note">
+        <h4><span class="dot" style="background:var(--steel)"></span>Geography &amp; the "waiver" schools</h4>
+        <p>The cheapest out-of-state publics aren't cheap by accident — they hand Texans a near-in-state rate: <b>SIU</b> (flat in-state for all), <b>Nebraska-Kearney</b> (New Nebraskan), <b>K-State Salina</b> (Wildcat award, GPA-based), <b>Western Michigan</b> and <b>MNSU</b> (low non-resident rates). <b>Louisiana Tech</b> (~4 hrs) is the closest strong option to Houston.</p>
+      </div>
+      <div class="note">
+        <h4><span class="dot" style="background:var(--amber)"></span>Don't be fooled by sticker on privates</h4>
+        <p><b>Liberty (~$244K)</b> is the value surprise among privates — low tuition, a deep new pipeline (Delta Propel + United Aviate) and an NCVF club. <b>LeTourneau</b> lands ~$230K after aid in Texas. <b>Florida Tech</b> has the broadest pipeline but the highest sticker; its net cost hinges on the merit offer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFY -->
+  <section>
+    <div class="eyebrow"><span class="no">05</span><h2>Confirm Before Deciding</h2><span class="rule"></span></div>
+    <div class="verify">
+      <div class="verify-head"><span>Open items that move the numbers</span><span class="mini">costs = 2025-26 researched estimates</span></div>
+      <ul>
+        <li><span class="box"></span><span><b>Waiver / scholarship eligibility.</b> The low totals at SE Oklahoma, SIU, Nebraska-Kearney, K-State Salina, Middle Georgia, Ohio State (Buckeye) and Central Missouri all assume Jonathan gets the automatic non-resident break — confirm the GPA/criteria for each. <span class="who">→ each admissions + financial aid office</span></span></li>
+        <li><span class="box"></span><span><b>Named airline pathways at the value picks.</b> MNSU, Louisiana Tech, Utah Valley, Central Missouri and Southern Utah are rated on inferred/partial partner lists — get the current signed cadet agreements in writing. <span class="who">→ each aviation department</span></span></li>
+        <li><span class="box"></span><span><b>Club vs. intramural volleyball.</b> Confirm a dedicated men's team (not just rec) at Oklahoma State, Delaware State, Fairmont, Southern Utah, and that Florida Tech has a men's club. <span class="who">→ each rec / sport-clubs office</span></span></li>
+        <li><span class="box"></span><span><b>Flight-cost specifics.</b> Figures marked as estimates (most non-original schools) should be replaced with each program's published per-rating fee schedule; confirm they credit the Anson PPL and start him at Instrument. <span class="who">→ each flight program</span></span></li>
+        <li><span class="box"></span><span><b>Flight-seat admission caps.</b> Aviation programs are fall-only with limited, competitive flight slots (K-State, Ohio State, Western Michigan, Bowling Green, Utah Valley especially). For Fall 2027, apply early — this coming fall. <span class="who">→ shortlisted schools</span></span></li>
+        <li><span class="box"></span><span><b>R-ATP authority.</b> Re-confirm current FAA Institutional Authority List status for any newer/smaller program (Texas Woman's, William Jessup, Green River, UW Oshkosh, Inter American, Academy College). <span class="who">→ FAA list + school</span></span></li>
+      </ul>
+    </div>
+    <div class="btnrow"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+  </section>
+
+  <div class="foot">
+    <p class="mono">COSTS ARE 2025-26 RESEARCHED PLANNING ESTIMATES (TUITION, FEES, ROOM/BOARD, FLIGHT FEES) — CONFIRM CURRENT FIGURES, WAIVERS, MERIT AID &amp; NAMED AIRLINE AGREEMENTS WITH EACH SCHOOL. THE ORIGINAL 12 CARRY THE PRIOR STUDY'S TOTALS; THE OTHER 58 ARE FRESH ESTIMATES BUILT WITH THE SAME METHOD.</p>
+    <p>End-to-end = university flight (IR→CFI) + ~$20K Anson PPL + tuition &amp; fees × 4 + room/board × 4 + ~$8K extras. Public tuition uses the rate a Texas resident actually pays (out-of-state, or the effective waiver/scholarship rate where noted). Private totals are sticker before merit aid, which is often substantial. Pipeline and volleyball status are from school and third-party sources and should be verified. Westminster University (UT) is excluded — it discontinued its flight program in 2021. This study supports Jonathan's own decision and is not financial advice.</p>
+  </div>
+
+</div>
+<script>
+var curCat='all', curState='all';
+function rowCat(r,c){
+  if(c==='all') return true;
+  if(c==='both') return r.dataset.both==='true';
+  if(c==='pipe') return r.dataset.pipe==='yes';
+  return r.dataset.tier===c;               // in / out / priv
+}
+function apply(){
+  var shown=0, tot=0;
+  document.querySelectorAll('#master tbody tr.srow').forEach(function(r){
+    tot++;
+    var ok = rowCat(r,curCat) && (curState==='all' || r.dataset.state===curState);
+    r.style.display = ok ? '' : 'none';
+    if(ok) shown++;
+  });
+  var f=document.getElementById('fcount');
+  f.innerHTML = (shown===tot) ? '' : ('Showing <b>'+shown+'</b> of '+tot+' schools');
+}
+function setCat(btn,c){
+  document.querySelectorAll('.fbtn[data-cat]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); curCat=c; apply();
+}
+function setState(v){ curState=v; apply(); }
+function resetFilters(){
+  curCat='all'; curState='all';
+  document.getElementById('stateSel').value='all';
+  document.querySelectorAll('.fbtn[data-cat]').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.fbtn[data-cat=\'all\']').classList.add('active');
+  apply();
+}
+function setView(btn,v){
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  var t=document.getElementById('master');
+  if(v==='adm') t.classList.add('adm'); else t.classList.remove('adm');
+}
+</script>
+</body>
+</html>
